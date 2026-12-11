@@ -4,6 +4,9 @@ module.exports = {
     es2022: true,
     jest: true,
   },
+  globals: {
+    __API_BASE_URL__: 'readonly',
+  },
   extends: ['eslint:recommended', 'plugin:react/recommended', 'plugin:react-hooks/recommended'],
   parserOptions: {
     ecmaVersion: 'latest',
