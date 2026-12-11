@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const Event = require('../models/Event');
+const Booking = require('../models/Booking');
 const AppError = require('../utils/AppError');
 
 /**
@@ -146,10 +147,15 @@ async function updateEvent(eventId, updates) {
 }
 
 /**
- * Delete an event by ID (Admin only).
+ * Delete an event by ID (Admin only). Prevents deleting events with active confirmed bookings.
  */
 async function deleteEvent(eventId) {
   ensureValidEventId(eventId);
+
+  const hasActiveBookings = await Booking.exists({ eventId, status: 'confirmed' });
+  if (hasActiveBookings) {
+    throw new AppError('Cannot delete an event with active confirmed bookings.', 409);
+  }
 
   const deleted = await Event.findByIdAndDelete(eventId);
   if (!deleted) {
