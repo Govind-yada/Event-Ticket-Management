@@ -39,7 +39,7 @@ EventPulse enables users to browse upcoming events, search and filter by keyword
 
 | Layer | Technologies |
 | --- | --- |
-| **Frontend** | React 18, Vite, JavaScript (ES6+), Tailwind CSS, React Router v6, Axios, Context API, Lucide React |
+| **Frontend** | React 18, Vite, JavaScript (ES6+), Tailwind CSS, Framer Motion, React Router v6, Axios, Context API, Lucide React |
 | **Backend** | Node.js, Express.js, MongoDB, Mongoose, JSON Web Tokens (`jsonwebtoken`), `bcrypt`, `validator` |
 | **Security** | `helmet`, `cors`, `express-rate-limit`, `express-mongo-sanitize`, `dotenv` |
 | **Testing** | Jest, Supertest, React Testing Library, `@testing-library/user-event` |
@@ -266,7 +266,7 @@ All suites were executed against a real MongoDB Atlas database (`event_booking_t
 | Suite | Suites Passed | Tests Passed | Statement Coverage | Notes |
 | --- | --- | --- | --- | --- |
 | **Backend (`jest --coverage`)** | 13 / 13 | 51 / 51 | 86.44% | Covers auth, bcrypt, RBAC, CRUD, search/filters, concurrency race conditions, rollback compensation, cancellation concurrency, Helmet, NoSQL injection |
-| **Frontend (`jest --coverage`)** | 6 / 6 | 14 / 14 | 65.34% | Covers EventCard states, Login/Register validation, Event Details price calculation & booking flow, My Bookings cancellation modal, Search/Filter, Protected & Admin routes |
+| **Frontend (`jest --coverage`)** | 7 / 7 | 17 / 17 | 72.37% | Covers EventCard states, Login/Register split-screen & password toggle, HomePage discovery & newsletter, Profile dashboard, Event Details price calculation & booking flow, My Bookings cancellation modal, Search/Filter, Protected & Admin routes |
 | **ESLint (`backend` & `frontend`)** | — | 0 errors | — | Clean lint pass across `src` and `tests` |
 
 ---
@@ -275,12 +275,13 @@ All suites were executed against a real MongoDB Atlas database (`event_booking_t
 
 | Screen | Preview |
 | --- | --- |
-| **Login Page** | ![Login Page](screenshots/login-page.png) |
-| **Events Listing & Filters** | ![Events Listing](screenshots/events-listing.png) |
+| **Split-Screen Login** | ![Login Page](screenshots/login-page.png) |
+| **Events Discovery Homepage** | ![Events Homepage](screenshots/home-page.png) |
+| **Events Listing & Price Slider** | ![Events Listing](screenshots/events-listing.png) |
 | **Event Details & Booking Panel** | ![Event Details](screenshots/event-details.png) |
 | **Booking Confirmation** | ![Booking Confirmation](screenshots/booking-confirmation.png) |
 | **My Bookings & Cancellation** | ![My Bookings](screenshots/my-bookings.png) |
-| **Admin Console Dashboard** | ![Admin Dashboard](screenshots/admin-dashboard.png) |
+| **Admin Studio Console** | ![Admin Dashboard](screenshots/admin-dashboard.png) |
 
 ---
 

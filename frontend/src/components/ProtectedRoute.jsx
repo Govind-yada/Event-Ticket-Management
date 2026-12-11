@@ -14,6 +14,9 @@ export default function ProtectedRoute({ children, requiredRole }) {
   }
 
   if (!isAuthenticated) {
+    if (location.pathname === '/login') {
+      return null;
+    }
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 

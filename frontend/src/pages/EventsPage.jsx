@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { CalendarX2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { CalendarX2, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 import { fetchEvents, searchEvents } from '../services/eventService';
 import EventCard from '../components/EventCard';
 import EventFilters from '../components/EventFilters';
 import SkeletonCard from '../components/SkeletonCard';
+import AlertBanner from '../components/ui/AlertBanner';
+import Button from '../components/ui/Button';
+import { PageTransition, StaggerGrid, StaggerItem } from '../components/ui/MotionPrimitives';
 import { extractErrorMessage } from '../utils/formatters';
 
 const INITIAL_FILTERS = {
@@ -21,11 +24,15 @@ export default function EventsPage() {
   const [searchParams] = useSearchParams();
   const [filters, setFilters] = useState(() => ({
     ...INITIAL_FILTERS,
+    q: searchParams.get('q') || '',
     category: searchParams.get('category') || '',
+    venue: searchParams.get('venue') || '',
   }));
   const [appliedFilters, setAppliedFilters] = useState(() => ({
     ...INITIAL_FILTERS,
+    q: searchParams.get('q') || '',
     category: searchParams.get('category') || '',
+    venue: searchParams.get('venue') || '',
   }));
   const [page, setPage] = useState(1);
   const [events, setEvents] = useState([]);
@@ -67,17 +74,21 @@ export default function EventsPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+    <PageTransition className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-card">
         <div>
-          <h1 className="text-3xl font-extrabold text-slate-900">Upcoming Events</h1>
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand-600">
+            <Sparkles className="h-3.5 w-3.5" />
+            Live Catalog
+          </span>
+          <h1 className="mt-1 text-3xl font-extrabold text-slate-900">Upcoming Events</h1>
           <p className="mt-1 text-sm text-slate-500">
-            Search by keyword, venue, category, date range, or ticket price.
+            Search by keyword, venue, category, date range, or ticket price ceiling.
           </p>
         </div>
-        <span className="text-sm font-medium text-slate-500">
+        <div className="inline-flex items-center rounded-xl bg-slate-100 px-3.5 py-2 text-sm font-semibold text-slate-700 tabular-nums">
           {pagination.total} event{pagination.total === 1 ? '' : 's'} found
-        </span>
+        </div>
       </div>
 
       <EventFilters
@@ -87,14 +98,7 @@ export default function EventsPage() {
         onReset={handleResetFilters}
       />
 
-      {error && (
-        <div
-          role="alert"
-          className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700"
-        >
-          {error}
-        </div>
-      )}
+      <AlertBanner message={error} />
 
       {loading ? (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -103,55 +107,54 @@ export default function EventsPage() {
           ))}
         </div>
       ) : events.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
-          <CalendarX2 className="mx-auto h-10 w-10 text-slate-400" />
-          <h3 className="mt-3 text-base font-bold text-slate-900">No matching events</h3>
-          <p className="mt-1 text-sm text-slate-500">
-            Try widening your date range, price filter, or search terms.
+        <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-12 text-center shadow-xs">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+            <CalendarX2 className="h-8 w-8" />
+          </div>
+          <h3 className="mt-4 text-lg font-bold text-slate-900">No matching events</h3>
+          <p className="mt-1 max-w-md mx-auto text-sm text-slate-500">
+            No upcoming events matched your current filter criteria. Try adjusting the price range,
+            date window, or search keywords.
           </p>
-          <button
-            type="button"
-            onClick={handleResetFilters}
-            className="mt-4 rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
-          >
+          <Button onClick={handleResetFilters} className="mt-5">
             Clear All Filters
-          </button>
+          </Button>
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <StaggerGrid className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {events.map((event) => (
-              <EventCard key={event.id} event={event} />
+              <StaggerItem key={event.id}>
+                <EventCard event={event} />
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerGrid>
 
           {pagination.totalPages > 1 && (
             <div className="flex items-center justify-center gap-3 pt-4">
-              <button
-                type="button"
+              <Button
+                variant="secondary"
                 disabled={page <= 1}
                 onClick={() => setPage((p) => p - 1)}
-                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
               >
                 <ChevronLeft className="h-4 w-4" />
                 Previous
-              </button>
-              <span className="text-sm font-medium text-slate-600">
+              </Button>
+              <span className="text-sm font-semibold text-slate-600 tabular-nums">
                 Page {pagination.page} of {pagination.totalPages}
               </span>
-              <button
-                type="button"
+              <Button
+                variant="secondary"
                 disabled={page >= pagination.totalPages}
                 onClick={() => setPage((p) => p + 1)}
-                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
               >
                 Next
                 <ChevronRight className="h-4 w-4" />
-              </button>
+              </Button>
             </div>
           )}
         </>
       )}
-    </div>
+    </PageTransition>
   );
 }

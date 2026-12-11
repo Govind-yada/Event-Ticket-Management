@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, AlertCircle } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { fetchAllBookings } from '../services/bookingService';
 import StatusBadge from '../components/StatusBadge';
+import AlertBanner from '../components/ui/AlertBanner';
+import { AnimatedCounter, PageTransition } from '../components/ui/MotionPrimitives';
 import { formatCurrency, formatDateTime, extractErrorMessage } from '../utils/formatters';
 
 export default function AdminBookingsPage() {
@@ -21,7 +23,7 @@ export default function AdminBookingsPage() {
   }, []);
 
   return (
-    <div className="space-y-6">
+    <PageTransition className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
           <Link
@@ -38,39 +40,36 @@ export default function AdminBookingsPage() {
         </div>
       </div>
 
-      {error && (
-        <div className="flex items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
-          <AlertCircle className="h-4 w-4 shrink-0" />
-          <span>{error}</span>
-        </div>
-      )}
+      <AlertBanner message={error} />
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4">
+        <div className="ep-card p-4">
           <span className="text-xs font-semibold uppercase text-slate-400">Total Records</span>
-          <p className="mt-1 text-2xl font-extrabold text-slate-900">{data.stats.totalBookings}</p>
+          <p className="mt-1 text-2xl font-extrabold text-slate-900">
+            <AnimatedCounter value={data.stats.totalBookings} />
+          </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4">
+        <div className="ep-card p-4">
           <span className="text-xs font-semibold uppercase text-emerald-600">Confirmed</span>
           <p className="mt-1 text-2xl font-extrabold text-emerald-700">
-            {data.stats.confirmedBookings}
+            <AnimatedCounter value={data.stats.confirmedBookings} />
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4">
+        <div className="ep-card p-4">
           <span className="text-xs font-semibold uppercase text-rose-600">Cancelled</span>
           <p className="mt-1 text-2xl font-extrabold text-rose-700">
-            {data.stats.cancelledBookings}
+            <AnimatedCounter value={data.stats.cancelledBookings} />
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4">
+        <div className="ep-card p-4">
           <span className="text-xs font-semibold uppercase text-slate-400">Net Revenue</span>
           <p className="mt-1 text-2xl font-extrabold text-slate-900">
-            {formatCurrency(data.stats.totalRevenue)}
+            <AnimatedCounter value={data.stats.totalRevenue} prefix="$" decimals={2} />
           </p>
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-hidden ep-card">
         {loading ? (
           <div className="p-8 text-center text-sm text-slate-500">Loading bookings...</div>
         ) : data.bookings.length === 0 ? (
@@ -90,7 +89,7 @@ export default function AdminBookingsPage() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {data.bookings.map((booking) => (
-                  <tr key={booking.id} className="hover:bg-slate-50/70">
+                  <tr key={booking.id} className="hover:bg-slate-50/80 transition-colors">
                     <td className="px-5 py-4">
                       <div className="font-semibold text-slate-900">
                         {booking.userId?.name || 'User'}
@@ -105,8 +104,10 @@ export default function AdminBookingsPage() {
                         {booking.eventId?.eventCode}
                       </div>
                     </td>
-                    <td className="px-5 py-4 font-semibold text-slate-800">{booking.tickets}</td>
-                    <td className="px-5 py-4 font-bold text-slate-900">
+                    <td className="px-5 py-4 font-semibold text-slate-800 tabular-nums">
+                      {booking.tickets}
+                    </td>
+                    <td className="px-5 py-4 font-bold text-slate-900 tabular-nums">
                       {formatCurrency(booking.totalPrice)}
                     </td>
                     <td className="px-5 py-4 text-slate-500">
@@ -122,6 +123,6 @@ export default function AdminBookingsPage() {
           </div>
         )}
       </div>
-    </div>
+    </PageTransition>
   );
 }

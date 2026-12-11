@@ -1,6 +1,8 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
 import { AuthProvider } from './context/AuthContext';
 import MainLayout from './layouts/MainLayout';
+import AdminLayout from './layouts/AdminLayout';
 import ProtectedRoute from './components/ProtectedRoute';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
@@ -16,117 +18,147 @@ import AdminEventFormPage from './pages/AdminEventFormPage';
 import AdminAddSeatsPage from './pages/AdminAddSeatsPage';
 import AdminBookingsPage from './pages/AdminBookingsPage';
 
+function AdminRoutesWrapper({ children }) {
+  return (
+    <ProtectedRoute requiredRole="admin">
+      <AdminLayout>{children}</AdminLayout>
+    </ProtectedRoute>
+  );
+}
+
+function UserRoutesWrapper({ children }) {
+  return (
+    <ProtectedRoute>
+      <MainLayout>{children}</MainLayout>
+    </ProtectedRoute>
+  );
+}
+
 export function AppRoutes() {
   return (
-    <MainLayout>
+    <MotionConfig reducedMotion="user">
       <Routes>
-        {/* Public Routes */}
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
+          {/* Public Routes */}
+          <Route
+            path="/login"
+            element={
+              <MainLayout>
+                <LoginPage />
+              </MainLayout>
+            }
+          />
+          <Route
+            path="/register"
+            element={
+              <MainLayout>
+                <RegisterPage />
+              </MainLayout>
+            }
+          />
 
-        {/* Authenticated User Routes */}
-        <Route
-          path="/"
-          element={
-            <ProtectedRoute>
-              <HomePage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/events"
-          element={
-            <ProtectedRoute>
-              <EventsPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/events/:id"
-          element={
-            <ProtectedRoute>
-              <EventDetailsPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/my-bookings"
-          element={
-            <ProtectedRoute>
-              <MyBookingsPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/bookings/confirmation"
-          element={
-            <ProtectedRoute>
-              <BookingConfirmationPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/profile"
-          element={
-            <ProtectedRoute>
-              <ProfilePage />
-            </ProtectedRoute>
-          }
-        />
+          {/* Authenticated User Routes */}
+          <Route
+            path="/"
+            element={
+              <UserRoutesWrapper>
+                <HomePage />
+              </UserRoutesWrapper>
+            }
+          />
+          <Route
+            path="/events"
+            element={
+              <UserRoutesWrapper>
+                <EventsPage />
+              </UserRoutesWrapper>
+            }
+          />
+          <Route
+            path="/events/:id"
+            element={
+              <UserRoutesWrapper>
+                <EventDetailsPage />
+              </UserRoutesWrapper>
+            }
+          />
+          <Route
+            path="/my-bookings"
+            element={
+              <UserRoutesWrapper>
+                <MyBookingsPage />
+              </UserRoutesWrapper>
+            }
+          />
+          <Route
+            path="/bookings/confirmation"
+            element={
+              <UserRoutesWrapper>
+                <BookingConfirmationPage />
+              </UserRoutesWrapper>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <UserRoutesWrapper>
+                <ProfilePage />
+              </UserRoutesWrapper>
+            }
+          />
 
-        {/* Admin Routes */}
-        <Route
-          path="/admin"
-          element={
-            <ProtectedRoute requiredRole="admin">
-              <AdminDashboardPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/admin/events"
-          element={
-            <ProtectedRoute requiredRole="admin">
-              <AdminEventsPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/admin/events/new"
-          element={
-            <ProtectedRoute requiredRole="admin">
-              <AdminEventFormPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/admin/events/:id/edit"
-          element={
-            <ProtectedRoute requiredRole="admin">
-              <AdminEventFormPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/admin/events/:id/add-seats"
-          element={
-            <ProtectedRoute requiredRole="admin">
-              <AdminAddSeatsPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/admin/bookings"
-          element={
-            <ProtectedRoute requiredRole="admin">
-              <AdminBookingsPage />
-            </ProtectedRoute>
-          }
-        />
+          {/* Admin Routes with Sidebar Layout */}
+          <Route
+            path="/admin"
+            element={
+              <AdminRoutesWrapper>
+                <AdminDashboardPage />
+              </AdminRoutesWrapper>
+            }
+          />
+          <Route
+            path="/admin/events"
+            element={
+              <AdminRoutesWrapper>
+                <AdminEventsPage />
+              </AdminRoutesWrapper>
+            }
+          />
+          <Route
+            path="/admin/events/new"
+            element={
+              <AdminRoutesWrapper>
+                <AdminEventFormPage />
+              </AdminRoutesWrapper>
+            }
+          />
+          <Route
+            path="/admin/events/:id/edit"
+            element={
+              <AdminRoutesWrapper>
+                <AdminEventFormPage />
+              </AdminRoutesWrapper>
+            }
+          />
+          <Route
+            path="/admin/events/:id/add-seats"
+            element={
+              <AdminRoutesWrapper>
+                <AdminAddSeatsPage />
+              </AdminRoutesWrapper>
+            }
+          />
+          <Route
+            path="/admin/bookings"
+            element={
+              <AdminRoutesWrapper>
+                <AdminBookingsPage />
+              </AdminRoutesWrapper>
+            }
+          />
 
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </MainLayout>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+    </MotionConfig>
   );
 }
 

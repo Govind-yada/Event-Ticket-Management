@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, PlusCircle, AlertCircle } from 'lucide-react';
+import { ArrowLeft, PlusCircle } from 'lucide-react';
 import { addSeatsToEvent, fetchEventById } from '../services/eventService';
+import AlertBanner from '../components/ui/AlertBanner';
+import Button from '../components/ui/Button';
+import { PageTransition } from '../components/ui/MotionPrimitives';
 import { extractErrorMessage, formatDateTime } from '../utils/formatters';
 
 export default function AdminAddSeatsPage() {
@@ -47,7 +50,7 @@ export default function AdminAddSeatsPage() {
   }
 
   return (
-    <div className="max-w-lg mx-auto space-y-6">
+    <PageTransition className="max-w-lg mx-auto space-y-6">
       <Link
         to="/admin/events"
         className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-slate-900"
@@ -56,7 +59,7 @@ export default function AdminAddSeatsPage() {
         Back to Manage Events
       </Link>
 
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
+      <div className="ep-card p-6 sm:p-8">
         <h1 className="text-2xl font-extrabold text-slate-900">Add Seats</h1>
         {event && (
           <div className="mt-4 rounded-2xl bg-slate-50 p-4 border border-slate-100">
@@ -70,19 +73,14 @@ export default function AdminAddSeatsPage() {
           </div>
         )}
 
-        {error && (
-          <div
-            role="alert"
-            className="mt-4 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700"
-          >
-            <AlertCircle className="h-4 w-4 shrink-0" />
-            <span>{error}</span>
-          </div>
-        )}
+        <AlertBanner message={error} className="mt-4" />
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
-            <label htmlFor="seats-to-add" className="block text-sm font-medium text-slate-700 mb-1">
+            <label
+              htmlFor="seats-to-add"
+              className="block text-sm font-semibold text-slate-700 mb-1"
+            >
               Additional Seats to Release
             </label>
             <input
@@ -93,20 +91,16 @@ export default function AdminAddSeatsPage() {
               required
               value={seats}
               onChange={(e) => setSeats(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm font-semibold focus:border-brand-500 focus:bg-white focus:outline-none"
+              className="ep-input font-semibold"
             />
           </div>
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-3 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
-          >
+          <Button type="submit" size="lg" loading={submitting} className="w-full">
             <PlusCircle className="h-4 w-4" />
             {submitting ? 'Updating inventory...' : 'Add Seats'}
-          </button>
+          </Button>
         </form>
       </div>
-    </div>
+    </PageTransition>
   );
 }
