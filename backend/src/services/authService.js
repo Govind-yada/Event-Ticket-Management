@@ -3,6 +3,17 @@ const AppError = require('../utils/AppError');
 const { signToken } = require('../utils/jwt');
 
 /**
+ * Build standardized auth payload with signed JWT and sanitized user.
+ */
+function buildAuthResponse(user) {
+  const token = signToken({ userId: user._id.toString(), role: user.role });
+  return {
+    user: user.toJSON(),
+    token,
+  };
+}
+
+/**
  * Register a standard user account. Admin self-registration is strictly blocked.
  */
 async function registerUser({ name, email, password }) {
@@ -18,14 +29,27 @@ async function registerUser({ name, email, password }) {
     role: 'user',
   });
 
-  const token = signToken({ userId: user._id.toString(), role: user.role });
+  return buildAuthResponse(user);
+}
 
-  return {
-    user: user.toJSON(),
-    token,
-  };
+/**
+ * Authenticate an existing user by email and password.
+ */
+async function loginUser({ email, password }) {
+  const user = await User.findOne({ email }).select('+password');
+  if (!user) {
+    throw new AppError('Invalid email or password.', 401);
+  }
+
+  const isPasswordValid = await user.comparePassword(password);
+  if (!isPasswordValid) {
+    throw new AppError('Invalid email or password.', 401);
+  }
+
+  return buildAuthResponse(user);
 }
 
 module.exports = {
   registerUser,
+  loginUser,
 };
