@@ -13,6 +13,7 @@ const { notFoundHandler, errorHandler } = require('./middleware/errorMiddleware'
  */
 function createApp() {
   const app = express();
+  app.set('trust proxy', 1);
   const { corsOrigin } = getEnvConfig();
   const allowedOrigins = corsOrigin
     .split(',')

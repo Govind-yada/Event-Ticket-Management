@@ -50,12 +50,16 @@ describe('Security Headers, Sanitization & Edge Cases', () => {
     await disconnectDatabase();
   });
 
-  test('includes Helmet security headers and auth rate limit headers', async () => {
-    const res = await request(app).post('/api/auth/login').send({
-      email: 'user@sec.test',
-      password: 'UserPassword123!',
-    });
+  test('includes Helmet security headers, trust proxy compatibility, and auth rate limit headers', async () => {
+    const res = await request(app)
+      .post('/api/auth/login')
+      .set('X-Forwarded-For', '203.0.113.42')
+      .send({
+        email: 'user@sec.test',
+        password: 'UserPassword123!',
+      });
 
+    expect(res.status).toBe(200);
     expect(res.headers['x-content-type-options']).toBe('nosniff');
     expect(res.headers['x-frame-options']).toBe('SAMEORIGIN');
     expect(res.headers['ratelimit-limit']).toBeDefined();
