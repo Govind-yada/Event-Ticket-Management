@@ -166,19 +166,24 @@ async function deleteEvent(eventId) {
 }
 
 /**
- * Atomically add seats to an event (Admin only).
+ * Atomically add seats to an upcoming event (Admin only).
  */
 async function addSeatsToEvent(eventId, seats) {
   ensureValidEventId(eventId);
 
-  const updated = await Event.findByIdAndUpdate(
-    eventId,
+  const now = new Date();
+  const updated = await Event.findOneAndUpdate(
+    { _id: eventId, dateTime: { $gt: now } },
     { $inc: { availableSeats: seats } },
     { new: true, runValidators: true }
   );
 
   if (!updated) {
-    throw new AppError('Event not found.', 404);
+    const existing = await Event.findById(eventId);
+    if (!existing) {
+      throw new AppError('Event not found.', 404);
+    }
+    throw new AppError('Cannot add seats to an event that has already started.', 400);
   }
 
   return updated.toJSON();

@@ -64,6 +64,24 @@ export default function AdminEventFormPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+
+    const parsedDate = new Date(form.dateTime);
+    const parsedPrice = Number(form.ticketPrice);
+    const parsedSeats = Number(form.availableSeats);
+
+    if (Number.isNaN(parsedDate.getTime()) || parsedDate.getTime() <= Date.now()) {
+      setError('Event date and time must be in the future.');
+      return;
+    }
+    if (!Number.isFinite(parsedPrice) || parsedPrice < 0) {
+      setError('Ticket price must be 0 or greater.');
+      return;
+    }
+    if (!Number.isInteger(parsedSeats) || parsedSeats < 0) {
+      setError('Available seats must be a whole number (0 or greater).');
+      return;
+    }
+
     setSubmitting(true);
 
     try {
@@ -72,9 +90,9 @@ export default function AdminEventFormPage() {
         name: form.name.trim(),
         venue: form.venue.trim(),
         category: form.category.trim(),
-        dateTime: new Date(form.dateTime).toISOString(),
-        ticketPrice: Number(form.ticketPrice),
-        availableSeats: Number(form.availableSeats),
+        dateTime: parsedDate.toISOString(),
+        ticketPrice: parsedPrice,
+        availableSeats: parsedSeats,
         description: form.description.trim(),
       };
 

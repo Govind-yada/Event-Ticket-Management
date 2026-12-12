@@ -105,7 +105,6 @@ event-ticket-booking-system/
 ├── .gitignore
 └── README.md
 ```
-
 ---
 
 ## 6. Database Models
@@ -265,7 +264,7 @@ All suites were executed against a real MongoDB Atlas database (`event_booking_t
 
 | Suite | Suites Passed | Tests Passed | Statement Coverage | Notes |
 | --- | --- | --- | --- | --- |
-| **Backend (`jest --coverage`)** | 13 / 13 | 51 / 51 | 86.44% | Covers auth, bcrypt, RBAC, CRUD, search/filters, concurrency race conditions, rollback compensation, cancellation concurrency, Helmet, NoSQL injection |
+| **Backend (`jest --coverage`)** | 13 / 13 | 53 / 53 | 86.44% | Covers auth, bcrypt, RBAC, CRUD, search/filters, date-only search, boolean coercion rejection, concurrency race conditions, rollback compensation, cancellation concurrency, Helmet, NoSQL injection |
 | **Frontend (`jest --coverage`)** | 7 / 7 | 17 / 17 | 72.37% | Covers EventCard states, Login/Register split-screen & password toggle, HomePage discovery & newsletter, Profile dashboard, Event Details price calculation & booking flow, My Bookings cancellation modal, Search/Filter, Protected & Admin routes |
 | **ESLint (`backend` & `frontend`)** | — | 0 errors | — | Clean lint pass across `src` and `tests` |
 

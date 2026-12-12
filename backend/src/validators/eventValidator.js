@@ -2,11 +2,16 @@ const MAX_PAGE_LIMIT = 50;
 const DEFAULT_PAGE_LIMIT = 10;
 
 /**
- * Parse positive or zero finite number.
+ * Parse positive or zero finite number strictly (rejects booleans, arrays, objects, blank strings).
  */
 function parseFiniteNumber(value) {
   if (value === undefined || value === null || value === '') {
     return null;
+  }
+  const isValidType =
+    typeof value === 'number' || (typeof value === 'string' && value.trim() !== '');
+  if (!isValidType) {
+    return NaN;
   }
   const num = Number(value);
   return Number.isFinite(num) ? num : NaN;
@@ -14,10 +19,15 @@ function parseFiniteNumber(value) {
 
 /**
  * Parse a valid Date from string or Date.
+ * When endOfDay is true and value is a date-only string (YYYY-MM-DD), expand to 23:59:59.999Z.
  */
-function parseDateValue(value) {
+function parseDateValue(value, { endOfDay = false } = {}) {
   if (!value) {
     return null;
+  }
+  if (endOfDay && typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value.trim())) {
+    const end = new Date(`${value.trim()}T23:59:59.999Z`);
+    return Number.isNaN(end.getTime()) ? null : end;
   }
   const parsed = new Date(value);
   return Number.isNaN(parsed.getTime()) ? null : parsed;
@@ -211,7 +221,7 @@ function validateSearchQuery(query = {}) {
   const minPrice = parseFiniteNumber(query.minPrice);
   const maxPrice = parseFiniteNumber(query.maxPrice);
   const startDate = query.startDate ? parseDateValue(query.startDate) : null;
-  const endDate = query.endDate ? parseDateValue(query.endDate) : null;
+  const endDate = query.endDate ? parseDateValue(query.endDate, { endOfDay: true }) : null;
 
   if (query.minPrice !== undefined && query.minPrice !== '' && (Number.isNaN(minPrice) || minPrice < 0)) {
     errors.push('minPrice must be a non-negative number.');

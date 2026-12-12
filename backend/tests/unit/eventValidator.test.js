@@ -56,4 +56,15 @@ describe('eventValidator', () => {
     const res = validateSearchQuery({ minPrice: '100', maxPrice: '50' });
     expect(res.isValid).toBe(false);
   });
+
+  test('rejects boolean/array coercion for price and seats and expands YYYY-MM-DD endDate', () => {
+    expect(validateAddSeatsInput({ seats: true }).isValid).toBe(false);
+    expect(validateAddSeatsInput({ seats: [10] }).isValid).toBe(false);
+    expect(validateUpdateEventInput({ ticketPrice: true }).isValid).toBe(false);
+    expect(validateUpdateEventInput({ availableSeats: [] }).isValid).toBe(false);
+
+    const search = validateSearchQuery({ endDate: '2027-06-15' });
+    expect(search.isValid).toBe(true);
+    expect(search.value.endDate.toISOString()).toBe('2027-06-15T23:59:59.999Z');
+  });
 });

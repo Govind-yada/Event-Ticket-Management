@@ -142,4 +142,60 @@ describe('Security Headers, Sanitization & Edge Cases', () => {
 
     expect(delRes.status).toBe(409);
   });
+
+  test('rejects adding seats to past events, boolean seats, and duplicate eventCode on update', async () => {
+    const pastEvent = await Event.create({
+      eventCode: 'SEC-PAST-SEAT',
+      name: 'Past Summit',
+      venue: 'Hall C',
+      category: 'Conference',
+      dateTime: new Date(Date.now() - 2 * 60 * 60 * 1000),
+      ticketPrice: 40,
+      availableSeats: 5,
+    });
+
+    const pastAddRes = await request(app)
+      .post(`/api/events/${pastEvent.id}/add-seats`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ seats: 10 });
+    expect(pastAddRes.status).toBe(400);
+
+    const futureA = await Event.create({
+      eventCode: 'CODE-A',
+      name: 'Future A',
+      venue: 'Venue A',
+      category: 'Music',
+      dateTime: new Date('2027-08-20T18:00:00.000Z'),
+      ticketPrice: 50,
+      availableSeats: 20,
+    });
+
+    await Event.create({
+      eventCode: 'CODE-B',
+      name: 'Future B',
+      venue: 'Venue B',
+      category: 'Music',
+      dateTime: new Date('2027-08-21T18:00:00.000Z'),
+      ticketPrice: 50,
+      availableSeats: 20,
+    });
+
+    const boolSeatRes = await request(app)
+      .post(`/api/events/${futureA.id}/add-seats`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ seats: true });
+    expect(boolSeatRes.status).toBe(400);
+
+    const dupUpdateRes = await request(app)
+      .put(`/api/events/${futureA.id}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ eventCode: 'CODE-B' });
+    expect(dupUpdateRes.status).toBe(409);
+
+    const sameDaySearch = await request(app)
+      .get('/api/events/search?startDate=2027-08-20&endDate=2027-08-20')
+      .set('Authorization', `Bearer ${userToken}`);
+    expect(sameDaySearch.status).toBe(200);
+    expect(sameDaySearch.body.data.events.map((e) => e.eventCode)).toEqual(['CODE-A']);
+  });
 });

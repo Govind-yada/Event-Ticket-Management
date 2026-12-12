@@ -22,18 +22,27 @@ const INITIAL_FILTERS = {
 
 export default function EventsPage() {
   const [searchParams] = useSearchParams();
-  const [filters, setFilters] = useState(() => ({
-    ...INITIAL_FILTERS,
-    q: searchParams.get('q') || '',
-    category: searchParams.get('category') || '',
-    venue: searchParams.get('venue') || '',
-  }));
-  const [appliedFilters, setAppliedFilters] = useState(() => ({
-    ...INITIAL_FILTERS,
-    q: searchParams.get('q') || '',
-    category: searchParams.get('category') || '',
-    venue: searchParams.get('venue') || '',
-  }));
+  const searchParamKey = searchParams.toString();
+
+  const buildFiltersFromParams = useCallback(() => {
+    const params = new URLSearchParams(searchParamKey);
+    return {
+      ...INITIAL_FILTERS,
+      q: params.get('q') || '',
+      category: params.get('category') || '',
+      venue: params.get('venue') || '',
+    };
+  }, [searchParamKey]);
+
+  const [filters, setFilters] = useState(buildFiltersFromParams);
+  const [appliedFilters, setAppliedFilters] = useState(buildFiltersFromParams);
+
+  useEffect(() => {
+    const nextFilters = buildFiltersFromParams();
+    setFilters(nextFilters);
+    setAppliedFilters(nextFilters);
+    setPage(1);
+  }, [buildFiltersFromParams]);
   const [page, setPage] = useState(1);
   const [events, setEvents] = useState([]);
   const [pagination, setPagination] = useState({ total: 0, page: 1, totalPages: 1 });
