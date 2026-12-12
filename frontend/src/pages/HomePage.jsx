@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
-  Sparkles,
   ArrowRight,
   CalendarDays,
   ShieldCheck,
@@ -27,6 +26,7 @@ import { useAuth } from '../hooks/useAuth';
 import EventCard from '../components/EventCard';
 import SkeletonCard from '../components/SkeletonCard';
 import AlertBanner from '../components/ui/AlertBanner';
+import EmptyState from '../components/ui/EmptyState';
 import Button from '../components/ui/Button';
 import {
   PageTransition,
@@ -37,12 +37,12 @@ import {
 import { extractErrorMessage, formatDateTime } from '../utils/formatters';
 
 const CATEGORIES = [
-  { name: 'Technology', icon: Cpu, desc: 'Summits, AI & Cloud', tone: 'bg-indigo-50 text-indigo-600' },
-  { name: 'Music', icon: Music, desc: 'Concerts & Symphonies', tone: 'bg-violet-50 text-violet-600' },
-  { name: 'Conference', icon: Mic2, desc: 'Keynotes & Craftsmanship', tone: 'bg-sky-50 text-sky-600' },
-  { name: 'Workshop', icon: Wrench, desc: 'Hands-on Engineering Labs', tone: 'bg-amber-50 text-amber-600' },
-  { name: 'Sports', icon: Trophy, desc: 'Finals & Live Arenas', tone: 'bg-emerald-50 text-emerald-600' },
-  { name: 'Comedy', icon: Smile, desc: 'Stand-up & Theater Nights', tone: 'bg-rose-50 text-rose-600' },
+  { name: 'Technology', icon: Cpu, desc: 'Summits, AI & Cloud' },
+  { name: 'Music', icon: Music, desc: 'Concerts & Symphonies' },
+  { name: 'Conference', icon: Mic2, desc: 'Keynotes & Craftsmanship' },
+  { name: 'Workshop', icon: Wrench, desc: 'Hands-on Engineering Labs' },
+  { name: 'Sports', icon: Trophy, desc: 'Finals & Live Arenas' },
+  { name: 'Comedy', icon: Smile, desc: 'Stand-up & Theater Nights' },
 ];
 
 const HOW_IT_WORKS = [
@@ -158,129 +158,110 @@ export default function HomePage() {
   };
 
   return (
-    <PageTransition className="space-y-16">
-      {/* Hero Section */}
-      <section className="relative overflow-hidden rounded-3xl bg-slate-950 text-white shadow-xl">
+    <PageTransition className="space-y-14">
+      {/* Editorial Hero Section */}
+      <section className="relative overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 text-white">
         <img
           src="/images/hero-events.jpg"
           alt="Live concert and conference arena"
-          className="absolute inset-0 h-full w-full object-cover opacity-45"
+          className="absolute inset-0 h-full w-full object-cover opacity-35"
         />
-        <div className="absolute inset-0 bg-gradient-to-br from-slate-950/95 via-brand-950/85 to-indigo-900/75" />
+        <div className="absolute inset-0 bg-slate-950/70" />
 
-        <div className="relative z-10 grid grid-cols-1 gap-10 px-6 py-12 sm:px-12 sm:py-16 lg:grid-cols-12 lg:items-center">
+        <div className="relative z-10 grid grid-cols-1 gap-8 px-6 py-10 sm:px-10 sm:py-14 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-8">
-            <motion.div
+            <p className="text-xs font-semibold uppercase tracking-widest text-indigo-300">
+              Welcome back{user?.name ? `, ${user.name}` : ''} &bull; Live Seat Inventory
+            </p>
+
+            <motion.h1
               initial={shouldReduce ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.35 }}
-              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-indigo-200 backdrop-blur-md"
-            >
-              <Sparkles className="h-3.5 w-3.5 text-amber-300" />
-              <span>Welcome back{user?.name ? `, ${user.name}` : ''} &bull; Live Seat Inventory</span>
-            </motion.div>
-
-            <motion.h1
-              initial={shouldReduce ? false : { opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.06 }}
-              className="mt-5 font-display text-3xl font-extrabold tracking-tight sm:text-5xl lg:text-[3.25rem] leading-[1.08]"
+              className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-5xl leading-[1.1]"
             >
               Unforgettable live events, reserved with confidence.
             </motion.h1>
 
-            <motion.p
-              initial={shouldReduce ? false : { opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.12 }}
-              className="mt-4 max-w-2xl text-base text-indigo-100/85 sm:text-lg leading-relaxed"
-            >
+            <p className="mt-4 max-w-2xl text-base text-slate-300 leading-relaxed">
               Discover curated summits, concerts, workshops, and championships with real-time seat
               locks, transparent pricing, and effortless cancellations.
-            </motion.p>
+            </p>
 
-            {/* Prominent Search Bar */}
-            <motion.form
+            {/* Clean Search Bar */}
+            <form
               onSubmit={handleHeroSearch}
-              initial={shouldReduce ? false : { opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.18 }}
-              className="mt-7 flex flex-col sm:flex-row gap-2.5 max-w-2xl rounded-2xl border border-white/15 bg-white/10 p-2 backdrop-blur-md"
+              className="mt-7 flex flex-col sm:flex-row gap-2.5 max-w-2xl"
             >
               <div className="relative flex-1">
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-indigo-200" />
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                 <input
                   type="text"
                   aria-label="Hero event search"
                   value={heroSearch}
                   onChange={(e) => setHeroSearch(e.target.value)}
                   placeholder="Search summits, concerts, venues..."
-                  className="w-full rounded-xl bg-white/95 pl-10 pr-4 py-3 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-400"
+                  className="w-full rounded-xl border border-slate-700 bg-white pl-10 pr-4 py-3 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
                 />
               </div>
               <Button type="submit" size="lg" className="shrink-0">
                 Explore Events
                 <ArrowRight className="h-4 w-4" />
               </Button>
-            </motion.form>
+            </form>
 
-            <div className="mt-5 flex flex-wrap items-center gap-4 text-sm">
+            <div className="mt-5 flex flex-wrap items-center gap-4 text-sm text-slate-300">
               <Link
                 to="/events"
-                className="inline-flex items-center gap-1.5 font-semibold text-indigo-200 hover:text-white transition"
+                className="inline-flex items-center gap-1.5 font-medium text-white hover:text-indigo-200 transition"
               >
                 Discover All Upcoming Events
                 <ArrowRight className="h-4 w-4" />
               </Link>
-              <span className="text-white/25">|</span>
+              <span className="hidden sm:inline text-slate-700">|</span>
               <Link
                 to="/my-bookings"
-                className="inline-flex items-center gap-1.5 font-semibold text-indigo-200 hover:text-white transition"
+                className="font-medium text-slate-300 hover:text-white transition"
               >
-                View My Bookings ({confirmedBookings.length} active)
+                My Bookings ({confirmedBookings.length} active)
               </Link>
             </div>
           </div>
 
-          {/* Floating Personal Snapshot & Live Stats */}
-          <motion.div
-            initial={shouldReduce ? false : { opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.45, delay: 0.22 }}
-            className="lg:col-span-4 space-y-3"
-          >
-            <div className="rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur-md">
-              <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-indigo-200">
+          {/* Crisp Solid-Surface Ticket Snapshot */}
+          <div className="lg:col-span-4">
+            <div className="rounded-xl border border-slate-800 bg-slate-900/95 p-5">
+              <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-slate-400">
                 <span>Your Ticket Snapshot</span>
-                <Ticket className="h-4 w-4 text-amber-300" />
+                <Ticket className="h-4 w-4 text-brand-400" />
               </div>
-              <div className="mt-3 grid grid-cols-2 gap-3">
-                <div className="rounded-xl bg-white/10 p-3">
-                  <span className="block text-xs text-indigo-200">Active Passes</span>
-                  <span className="mt-1 block text-2xl font-extrabold tabular-nums">
+              <div className="mt-3.5 grid grid-cols-2 gap-3">
+                <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-3">
+                  <span className="block text-xs text-slate-400">Active Passes</span>
+                  <span className="mt-1 block text-2xl font-bold tabular-nums text-white">
                     {confirmedBookings.length}
                   </span>
                 </div>
-                <div className="rounded-xl bg-white/10 p-3">
-                  <span className="block text-xs text-indigo-200">Total Bookings</span>
-                  <span className="mt-1 block text-2xl font-extrabold tabular-nums">
+                <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-3">
+                  <span className="block text-xs text-slate-400">Total Bookings</span>
+                  <span className="mt-1 block text-2xl font-bold tabular-nums text-white">
                     {bookings.length}
                   </span>
                 </div>
               </div>
               {confirmedBookings[0]?.eventId && (
-                <div className="mt-3 rounded-xl border border-white/10 bg-slate-950/40 p-3 text-xs">
-                  <span className="text-indigo-300 font-semibold">Next Event:</span>
-                  <p className="font-bold text-white truncate mt-0.5">
+                <div className="mt-3 rounded-lg border border-slate-800 bg-slate-950/60 p-3 text-xs">
+                  <span className="text-brand-300 font-semibold">Next Event</span>
+                  <p className="font-semibold text-white truncate mt-0.5">
                     {confirmedBookings[0].eventId.name}
                   </p>
-                  <p className="text-indigo-200/80 mt-0.5">
+                  <p className="text-slate-400 mt-0.5">
                     {formatDateTime(confirmedBookings[0].eventId.dateTime)}
                   </p>
                 </div>
               )}
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
 
@@ -288,19 +269,17 @@ export default function HomePage() {
       <RevealSection>
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-brand-600">
+            <p className="text-xs font-semibold uppercase tracking-wider text-brand-600">
               Handpicked Spotlight
-            </span>
-            <h2 className="mt-1 text-2xl sm:text-3xl font-extrabold text-slate-900">
-              Upcoming Highlights
-            </h2>
-            <p className="text-sm text-slate-500 mt-1">
+            </p>
+            <h2 className="mt-1 text-2xl font-bold text-slate-900">Upcoming Highlights</h2>
+            <p className="text-sm text-slate-500 mt-0.5">
               Featured experiences with live seat availability.
             </p>
           </div>
           <Link
             to="/events"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition"
           >
             Browse All Events
             <ArrowRight className="h-4 w-4" />
@@ -316,13 +295,11 @@ export default function HomePage() {
             ))}
           </div>
         ) : featuredEvents.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
-            <CalendarDays className="mx-auto h-10 w-10 text-slate-400" />
-            <h3 className="mt-3 text-base font-bold text-slate-900">No upcoming events yet</h3>
-            <p className="mt-1 text-sm text-slate-500">
-              Check back soon as organizers publish new experiences.
-            </p>
-          </div>
+          <EmptyState
+            icon={CalendarDays}
+            title="No upcoming events yet"
+            description="Check back soon as organizers publish new experiences."
+          />
         ) : (
           <StaggerGrid className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {featuredEvents.map((event, idx) => (
@@ -336,34 +313,32 @@ export default function HomePage() {
 
       {/* Explore Categories */}
       <RevealSection>
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center justify-between mb-5">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-brand-600">
+            <p className="text-xs font-semibold uppercase tracking-wider text-brand-600">
               Curated Tracks
-            </span>
-            <h2 className="mt-1 text-2xl font-extrabold text-slate-900">Explore Categories</h2>
+            </p>
+            <h2 className="mt-1 text-xl sm:text-2xl font-bold text-slate-900">
+              Explore Categories
+            </h2>
           </div>
-          <Link to="/events" className="text-sm font-semibold text-brand-600 hover:text-brand-700">
+          <Link to="/events" className="text-sm font-medium text-brand-600 hover:text-brand-700">
             Full catalog &rarr;
           </Link>
         </div>
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-6">
           {CATEGORIES.map((cat) => {
             const Icon = cat.icon;
             return (
               <Link
                 key={cat.name}
                 to={`/events?category=${encodeURIComponent(cat.name)}`}
-                className="group rounded-2xl border border-slate-200/80 bg-white p-4 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card-hover hover:border-brand-200"
+                className="group ep-card p-4 transition-all duration-150 hover:border-slate-300 hover:shadow-card-hover"
               >
-                <div
-                  className={`flex h-10 w-10 items-center justify-center rounded-xl ${cat.tone} transition-transform group-hover:scale-110`}
-                >
-                  <Icon className="h-5 w-5" />
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-700 group-hover:border-brand-200 group-hover:bg-brand-50 group-hover:text-brand-600 transition-colors">
+                  <Icon className="h-4 w-4" />
                 </div>
-                <h3 className="mt-3 text-sm font-bold text-slate-900 group-hover:text-brand-600">
-                  {cat.name}
-                </h3>
+                <h3 className="mt-3 text-sm font-semibold text-slate-900">{cat.name}</h3>
                 <p className="mt-0.5 text-xs text-slate-500">{cat.desc}</p>
               </Link>
             );
@@ -372,14 +347,14 @@ export default function HomePage() {
       </RevealSection>
 
       {/* Trending This Week + Popular Venues */}
-      <RevealSection className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-        <div className="lg:col-span-7 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-card">
-          <div className="flex items-center justify-between mb-5">
+      <RevealSection className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="lg:col-span-7 ep-card p-6">
+          <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <Flame className="h-5 w-5 text-amber-500" />
-              <h2 className="text-xl font-extrabold text-slate-900">Trending This Week</h2>
+              <Flame className="h-4 w-4 text-amber-500" />
+              <h2 className="text-lg font-bold text-slate-900">Trending This Week</h2>
             </div>
-            <Link to="/events" className="text-xs font-semibold text-brand-600 hover:underline">
+            <Link to="/events" className="text-xs font-medium text-brand-600 hover:underline">
               See all
             </Link>
           </div>
@@ -392,10 +367,10 @@ export default function HomePage() {
                 <Link
                   key={ev.id}
                   to={`/events/${ev.id}`}
-                  className="flex items-center justify-between gap-4 py-3.5 group hover:bg-slate-50/70 -mx-2 px-2 rounded-xl transition"
+                  className="flex items-center justify-between gap-4 py-3 group hover:bg-slate-50 -mx-2 px-2 rounded-lg transition"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-slate-900 group-hover:text-brand-600 truncate">
+                    <p className="text-sm font-semibold text-slate-900 group-hover:text-brand-600 truncate">
                       {ev.name}
                     </p>
                     <p className="text-xs text-slate-500 truncate mt-0.5">
@@ -403,10 +378,10 @@ export default function HomePage() {
                     </p>
                   </div>
                   <div className="text-right shrink-0">
-                    <span className="block text-sm font-extrabold text-slate-900">
+                    <span className="block text-sm font-bold text-slate-900 tabular-nums">
                       ${Number(ev.ticketPrice).toFixed(2)}
                     </span>
-                    <span className="text-xs font-medium text-emerald-600">
+                    <span className="text-xs font-medium text-emerald-700 tabular-nums">
                       {ev.availableSeats} left
                     </span>
                   </div>
@@ -416,20 +391,20 @@ export default function HomePage() {
           )}
         </div>
 
-        <div className="lg:col-span-5 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-card">
-          <div className="flex items-center gap-2 mb-5">
-            <MapPin className="h-5 w-5 text-brand-600" />
-            <h2 className="text-xl font-extrabold text-slate-900">Popular Venues</h2>
+        <div className="lg:col-span-5 ep-card p-6">
+          <div className="flex items-center gap-2 mb-4">
+            <MapPin className="h-4 w-4 text-slate-500" />
+            <h2 className="text-lg font-bold text-slate-900">Popular Venues</h2>
           </div>
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {popularVenues.map((venue) => (
               <Link
                 key={venue.name}
                 to={`/events?venue=${encodeURIComponent(venue.name)}`}
-                className="flex items-center justify-between rounded-2xl border border-slate-100 bg-slate-50/80 p-4 hover:border-brand-200 hover:bg-brand-50/40 transition"
+                className="flex items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50/60 px-4 py-3 hover:border-slate-300 hover:bg-white transition"
               >
                 <div>
-                  <p className="text-sm font-bold text-slate-900">{venue.name}</p>
+                  <p className="text-sm font-semibold text-slate-900">{venue.name}</p>
                   <p className="text-xs text-slate-500 mt-0.5">
                     {venue.count} upcoming event{venue.count > 1 ? 's' : ''}
                   </p>
@@ -444,7 +419,9 @@ export default function HomePage() {
       {/* More Upcoming Events */}
       {events.length > 3 && (
         <RevealSection>
-          <h2 className="text-2xl font-extrabold text-slate-900 mb-6">More Upcoming Events</h2>
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mb-5">
+            More Upcoming Events
+          </h2>
           <StaggerGrid className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {events.slice(3, 6).map((event) => (
               <StaggerItem key={event.id}>
@@ -456,12 +433,12 @@ export default function HomePage() {
       )}
 
       {/* Why Choose Us & How It Works */}
-      <RevealSection className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-        <div className="rounded-3xl border border-slate-200/80 bg-white p-8 shadow-card">
-          <span className="text-xs font-bold uppercase tracking-wider text-brand-600">
+      <RevealSection className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="ep-card p-7">
+          <p className="text-xs font-semibold uppercase tracking-wider text-brand-600">
             Why Choose EventPulse
-          </span>
-          <h2 className="mt-1 text-2xl font-extrabold text-slate-900">
+          </p>
+          <h2 className="mt-1 text-xl font-bold text-slate-900">
             Engineered for reliability at peak demand
           </h2>
           <div className="mt-6 space-y-5">
@@ -484,13 +461,13 @@ export default function HomePage() {
             ].map((item) => {
               const Icon = item.icon;
               return (
-                <div key={item.title} className="flex items-start gap-4">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
-                    <Icon className="h-5 w-5" />
+                <div key={item.title} className="flex items-start gap-3.5">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-700">
+                    <Icon className="h-4 w-4" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900">{item.title}</h3>
-                    <p className="mt-1 text-sm text-slate-500">{item.desc}</p>
+                    <h3 className="text-sm font-semibold text-slate-900">{item.title}</h3>
+                    <p className="mt-0.5 text-sm text-slate-500">{item.desc}</p>
                   </div>
                 </div>
               );
@@ -498,22 +475,22 @@ export default function HomePage() {
           </div>
         </div>
 
-        <div className="rounded-3xl border border-slate-200/80 bg-white p-8 shadow-card">
-          <span className="text-xs font-bold uppercase tracking-wider text-brand-600">
+        <div className="ep-card p-7">
+          <p className="text-xs font-semibold uppercase tracking-wider text-brand-600">
             How It Works
-          </span>
-          <h2 className="mt-1 text-2xl font-extrabold text-slate-900">
+          </p>
+          <h2 className="mt-1 text-xl font-bold text-slate-900">
             From discovery to entry in three steps
           </h2>
           <div className="mt-6 space-y-5">
             {HOW_IT_WORKS.map((item) => (
-              <div key={item.step} className="flex items-start gap-4">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-900 font-display text-sm font-extrabold text-white">
+              <div key={item.step} className="flex items-start gap-3.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-900 font-display text-xs font-bold text-white">
                   {item.step}
                 </span>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900">{item.title}</h3>
-                  <p className="mt-1 text-sm text-slate-500">{item.desc}</p>
+                  <h3 className="text-sm font-semibold text-slate-900">{item.title}</h3>
+                  <p className="mt-0.5 text-sm text-slate-500">{item.desc}</p>
                 </div>
               </div>
             ))}
@@ -523,32 +500,29 @@ export default function HomePage() {
 
       {/* Testimonials */}
       <RevealSection>
-        <div className="text-center max-w-2xl mx-auto mb-8">
-          <span className="text-xs font-bold uppercase tracking-wider text-brand-600">
+        <div className="mb-6">
+          <p className="text-xs font-semibold uppercase tracking-wider text-brand-600">
             Trusted by Attendees &amp; Organizers
-          </span>
-          <h2 className="mt-1 text-2xl sm:text-3xl font-extrabold text-slate-900">
-            Loved by teams and live-event enthusiasts
+          </p>
+          <h2 className="mt-1 text-xl sm:text-2xl font-bold text-slate-900">
+            Built for teams and live-event enthusiasts
           </h2>
         </div>
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
           {TESTIMONIALS.map((item) => (
-            <div
-              key={item.author}
-              className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-6 shadow-card"
-            >
+            <div key={item.author} className="flex flex-col justify-between ep-card p-6">
               <div>
                 <div className="flex gap-1 text-amber-400">
                   {[1, 2, 3, 4, 5].map((n) => (
-                    <Star key={n} className="h-4 w-4 fill-current" />
+                    <Star key={n} className="h-3.5 w-3.5 fill-current" />
                   ))}
                 </div>
-                <p className="mt-4 text-sm leading-relaxed text-slate-600">
+                <p className="mt-3.5 text-sm leading-relaxed text-slate-600">
                   &ldquo;{item.quote}&rdquo;
                 </p>
               </div>
-              <div className="mt-6 border-t border-slate-100 pt-4">
-                <p className="text-sm font-bold text-slate-900">{item.author}</p>
+              <div className="mt-5 border-t border-slate-100 pt-3.5">
+                <p className="text-sm font-semibold text-slate-900">{item.author}</p>
                 <p className="text-xs text-slate-500">{item.role}</p>
               </div>
             </div>
@@ -556,18 +530,18 @@ export default function HomePage() {
         </div>
       </RevealSection>
 
-      {/* Newsletter Subscription */}
+      {/* Newsletter Subscription (Clean high-contrast slate surface, no loud gradient) */}
       <RevealSection>
-        <div className="rounded-3xl bg-gradient-to-r from-brand-600 via-indigo-600 to-violet-700 px-6 py-10 text-white shadow-lg sm:px-12">
+        <div className="rounded-2xl border border-slate-800 bg-slate-950 px-6 py-9 text-white sm:px-10">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="max-w-xl">
-              <h2 className="text-2xl font-extrabold">Never miss a headline drop</h2>
-              <p className="mt-1.5 text-sm text-indigo-100">
-                Get curated weekly alerts for newly released seats, conferences, and concerts.
+              <h2 className="text-xl sm:text-2xl font-bold">Never miss a headline drop</h2>
+              <p className="mt-1 text-sm text-slate-400">
+                Receive weekly digests for newly released seats, summits, and live concerts.
               </p>
             </div>
             <div className="w-full max-w-md space-y-2">
-              <form onSubmit={handleNewsletter} className="flex flex-col sm:flex-row gap-2.5">
+              <form onSubmit={handleNewsletter} className="flex flex-col sm:flex-row gap-2">
                 <div className="relative flex-1">
                   <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                   <input
@@ -577,18 +551,15 @@ export default function HomePage() {
                     placeholder="you@company.com"
                     value={newsletterEmail}
                     onChange={(e) => setNewsletterEmail(e.target.value)}
-                    className="w-full rounded-xl bg-white pl-10 pr-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-white/60"
+                    className="w-full rounded-lg border border-slate-700 bg-slate-900 pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-brand-500 focus:outline-none"
                   />
                 </div>
-                <button
-                  type="submit"
-                  className="rounded-xl bg-slate-950 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-900 transition shrink-0"
-                >
+                <Button type="submit" className="shrink-0">
                   Subscribe
-                </button>
+                </Button>
               </form>
               {newsletterStatus && (
-                <p className="text-xs font-medium text-emerald-200">{newsletterStatus}</p>
+                <p className="text-xs font-medium text-emerald-400">{newsletterStatus}</p>
               )}
             </div>
           </div>

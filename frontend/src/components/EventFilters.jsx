@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Search, SlidersHorizontal, RotateCcw, ChevronDown } from 'lucide-react';
 import Button from './ui/Button';
@@ -6,11 +6,25 @@ import Button from './ui/Button';
 const CATEGORIES = ['Music', 'Technology', 'Conference', 'Workshop', 'Sports', 'Comedy'];
 
 export default function EventFilters({ filters, onChange, onSubmit, onReset }) {
-  const [showAdvanced, setShowAdvanced] = useState(true);
+  const [showAdvanced, setShowAdvanced] = useState(false);
 
   const handleField = (field) => (e) => {
     onChange({ ...filters, [field]: e.target.value });
   };
+
+  const handleChipClick = (cat) => {
+    const nextFilters = { ...filters, category: cat };
+    onChange(nextFilters);
+    onSubmit(nextFilters);
+  };
+
+  const activeAdvancedCount = useMemo(
+    () =>
+      [filters.startDate, filters.endDate, filters.minPrice, filters.maxPrice].filter(
+        (v) => String(v || '').trim() !== ''
+      ).length,
+    [filters.startDate, filters.endDate, filters.minPrice, filters.maxPrice]
+  );
 
   const priceCeiling = filters.maxPrice !== '' ? Number(filters.maxPrice) : 500;
 
@@ -20,20 +34,23 @@ export default function EventFilters({ filters, onChange, onSubmit, onReset }) {
         e.preventDefault();
         onSubmit();
       }}
-      className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-card"
+      className="ep-card p-5"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-          <SlidersHorizontal className="h-4 w-4 text-brand-600" />
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-3.5">
+        <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+          <SlidersHorizontal className="h-4 w-4 text-slate-500" />
           <span>Search &amp; Filter Events</span>
         </div>
 
         <button
           type="button"
           onClick={() => setShowAdvanced((prev) => !prev)}
-          className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-brand-600 transition"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition"
         >
-          <span>{showAdvanced ? 'Hide advanced filters' : 'Show advanced filters'}</span>
+          <span>
+            {showAdvanced ? 'Hide filters' : 'More filters'}
+            {activeAdvancedCount > 0 ? ` (${activeAdvancedCount})` : ''}
+          </span>
           <ChevronDown
             className={`h-3.5 w-3.5 transition-transform duration-200 ${
               showAdvanced ? 'rotate-180' : ''
@@ -99,7 +116,7 @@ export default function EventFilters({ filters, onChange, onSubmit, onReset }) {
         </div>
       </div>
 
-      {/* Category quick chips */}
+      {/* Instant category quick chips */}
       <div className="mt-3.5 flex flex-wrap gap-1.5">
         {['', ...CATEGORIES].map((cat) => {
           const active = filters.category === cat;
@@ -107,11 +124,11 @@ export default function EventFilters({ filters, onChange, onSubmit, onReset }) {
             <button
               key={cat || 'all'}
               type="button"
-              onClick={() => onChange({ ...filters, category: cat })}
-              className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+              onClick={() => handleChipClick(cat)}
+              className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
                 active
-                  ? 'bg-brand-600 text-white shadow-xs'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80'
+                  ? 'bg-slate-900 text-white'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900'
               }`}
             >
               {cat || 'All'}
@@ -120,7 +137,7 @@ export default function EventFilters({ filters, onChange, onSubmit, onReset }) {
         })}
       </div>
 
-      {/* Advanced Filters */}
+      {/* Collapsible Advanced Filters */}
       <AnimatePresence initial={false}>
         {showAdvanced && (
           <motion.div
@@ -132,7 +149,7 @@ export default function EventFilters({ filters, onChange, onSubmit, onReset }) {
           >
             <div className="mt-4 grid grid-cols-1 gap-4 border-t border-slate-100 pt-4 sm:grid-cols-2 lg:grid-cols-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-500 mb-1">From Date</label>
+                <label className="block text-xs font-medium text-slate-500 mb-1">From Date</label>
                 <input
                   type="date"
                   aria-label="Start date"
@@ -142,7 +159,7 @@ export default function EventFilters({ filters, onChange, onSubmit, onReset }) {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-500 mb-1">To Date</label>
+                <label className="block text-xs font-medium text-slate-500 mb-1">To Date</label>
                 <input
                   type="date"
                   aria-label="End date"
@@ -153,9 +170,7 @@ export default function EventFilters({ filters, onChange, onSubmit, onReset }) {
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-500 mb-1">
-                    Min ($)
-                  </label>
+                  <label className="block text-xs font-medium text-slate-500 mb-1">Min ($)</label>
                   <input
                     type="number"
                     min="0"
@@ -167,9 +182,7 @@ export default function EventFilters({ filters, onChange, onSubmit, onReset }) {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-500 mb-1">
-                    Max ($)
-                  </label>
+                  <label className="block text-xs font-medium text-slate-500 mb-1">Max ($)</label>
                   <input
                     type="number"
                     min="0"
@@ -182,9 +195,9 @@ export default function EventFilters({ filters, onChange, onSubmit, onReset }) {
                 </div>
               </div>
               <div>
-                <div className="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1">
+                <div className="flex items-center justify-between text-xs font-medium text-slate-500 mb-1">
                   <span>Price Ceiling</span>
-                  <span className="text-brand-600 tabular-nums">
+                  <span className="text-slate-900 font-semibold tabular-nums">
                     {filters.maxPrice !== '' ? `Up to $${priceCeiling}` : 'Any price'}
                   </span>
                 </div>

@@ -1,15 +1,17 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarPlus, Edit2, Trash2, PlusCircle } from 'lucide-react';
+import { CalendarPlus, Edit2, Trash2, PlusCircle, Search, CalendarX2 } from 'lucide-react';
 import { deleteEvent, fetchEvents } from '../services/eventService';
 import StatusBadge from '../components/StatusBadge';
 import ConfirmModal from '../components/ConfirmModal';
 import AlertBanner from '../components/ui/AlertBanner';
+import EmptyState from '../components/ui/EmptyState';
 import { PageTransition } from '../components/ui/MotionPrimitives';
 import { formatCurrency, formatDateTime, extractErrorMessage } from '../utils/formatters';
 
 export default function AdminEventsPage() {
   const [events, setEvents] = useState([]);
+  const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState('');
@@ -32,6 +34,18 @@ export default function AdminEventsPage() {
   useEffect(() => {
     loadEvents();
   }, [loadEvents]);
+
+  const filteredEvents = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return events;
+    return events.filter(
+      (ev) =>
+        ev.name.toLowerCase().includes(q) ||
+        ev.eventCode.toLowerCase().includes(q) ||
+        ev.venue.toLowerCase().includes(q) ||
+        ev.category.toLowerCase().includes(q)
+    );
+  }, [events, query]);
 
   const handleConfirmDelete = async () => {
     if (!eventToDelete) return;
@@ -56,14 +70,14 @@ export default function AdminEventsPage() {
     <PageTransition className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-extrabold text-slate-900">Manage Events</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">Manage Events</h1>
           <p className="mt-1 text-sm text-slate-500">
             Edit schedules, add seat capacity, or remove unpublished events.
           </p>
         </div>
         <Link
           to="/admin/events/new"
-          className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-700 transition"
+          className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-brand-700 transition"
         >
           <CalendarPlus className="h-4 w-4" />
           Create Event
@@ -73,12 +87,41 @@ export default function AdminEventsPage() {
       <AlertBanner type="success" message={feedback} />
       <AlertBanner type="error" message={error} />
 
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="relative max-w-sm w-full">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <input
+            type="text"
+            aria-label="Filter admin events"
+            placeholder="Filter by name, code, venue, or category..."
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            className="ep-input pl-10"
+          />
+        </div>
+        <span className="text-xs font-medium text-slate-500 tabular-nums">
+          Showing {filteredEvents.length} of {events.length} events
+        </span>
+      </div>
+
       <div className="overflow-hidden ep-card">
         {loading ? (
-          <div className="p-8 text-center text-sm text-slate-500">Loading events...</div>
-        ) : events.length === 0 ? (
-          <div className="p-12 text-center text-sm text-slate-500">
-            No events found. Click &ldquo;Create Event&rdquo; to publish your first event.
+          <div className="p-6 space-y-3 animate-pulse">
+            {[1, 2, 3, 4].map((n) => (
+              <div key={n} className="h-12 rounded-lg bg-slate-100" />
+            ))}
+          </div>
+        ) : filteredEvents.length === 0 ? (
+          <div className="p-6">
+            <EmptyState
+              icon={CalendarX2}
+              title={query ? 'No matching events' : 'No events created yet'}
+              description={
+                query
+                  ? 'Try another search term or clear your filter.'
+                  : 'Publish your first event to start accepting bookings.'
+              }
+            />
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -94,10 +137,10 @@ export default function AdminEventsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {events.map((event) => (
+                {filteredEvents.map((event) => (
                   <tr key={event.id} className="hover:bg-slate-50/80 transition-colors">
                     <td className="px-5 py-4">
-                      <div className="font-bold text-slate-900">{event.name}</div>
+                      <div className="font-semibold text-slate-900">{event.name}</div>
                       <div className="font-mono text-xs text-slate-400">{event.eventCode}</div>
                     </td>
                     <td className="px-5 py-4">
@@ -118,7 +161,7 @@ export default function AdminEventsPage() {
                         <Link
                           to={`/admin/events/${event.id}/add-seats`}
                           title="Add seats"
-                          className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition"
+                          className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100 transition"
                         >
                           <PlusCircle className="h-3.5 w-3.5" />
                           Seats
@@ -126,7 +169,7 @@ export default function AdminEventsPage() {
                         <Link
                           to={`/admin/events/${event.id}/edit`}
                           title="Edit event"
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition"
+                          className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 transition"
                         >
                           <Edit2 className="h-3.5 w-3.5" />
                           Edit
@@ -134,7 +177,7 @@ export default function AdminEventsPage() {
                         <button
                           type="button"
                           onClick={() => setEventToDelete(event)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 transition"
+                          className="inline-flex items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100 transition"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                           Delete

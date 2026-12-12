@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Calendar, MapPin, Ticket, XCircle } from 'lucide-react';
+import { Calendar, MapPin, Ticket, XCircle, Copy, Check } from 'lucide-react';
 import { cancelBooking, fetchMyBookings } from '../services/bookingService';
 import StatusBadge from '../components/StatusBadge';
 import ConfirmModal from '../components/ConfirmModal';
 import AlertBanner from '../components/ui/AlertBanner';
+import EmptyState from '../components/ui/EmptyState';
 import Button from '../components/ui/Button';
 import { PageTransition } from '../components/ui/MotionPrimitives';
 import {
@@ -23,6 +24,7 @@ export default function MyBookingsPage() {
   const [feedback, setFeedback] = useState('');
   const [selectedBooking, setSelectedBooking] = useState(null);
   const [cancelling, setCancelling] = useState(false);
+  const [copiedId, setCopiedId] = useState('');
 
   const loadBookings = useCallback(async () => {
     setLoading(true);
@@ -45,6 +47,14 @@ export default function MyBookingsPage() {
     if (filterTab === 'all') return bookings;
     return bookings.filter((b) => b.status === filterTab);
   }, [bookings, filterTab]);
+
+  const handleCopyId = (bookingId) => {
+    if (navigator?.clipboard?.writeText) {
+      navigator.clipboard.writeText(bookingId).catch(() => {});
+    }
+    setCopiedId(bookingId);
+    setTimeout(() => setCopiedId(''), 1500);
+  };
 
   const handleConfirmCancel = async () => {
     if (!selectedBooking) return;
@@ -73,16 +83,16 @@ export default function MyBookingsPage() {
 
   return (
     <PageTransition className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-card">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 ep-card p-6">
         <div>
-          <h1 className="text-3xl font-extrabold text-slate-900">My Bookings</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">My Bookings</h1>
           <p className="mt-1 text-sm text-slate-500">
             Track your confirmed tickets and manage pre-event cancellations.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <div className="inline-flex rounded-xl bg-slate-100 p-1">
+          <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-1">
             {[
               { id: 'all', label: `All (${bookings.length})` },
               {
@@ -98,7 +108,7 @@ export default function MyBookingsPage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setFilterTab(tab.id)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
                   filterTab === tab.id
                     ? 'bg-white text-slate-900 shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
@@ -111,7 +121,7 @@ export default function MyBookingsPage() {
 
           <Link
             to="/events"
-            className="inline-flex items-center justify-center rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 transition"
+            className="inline-flex items-center justify-center rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 transition"
           >
             Browse Events
           </Link>
@@ -124,25 +134,25 @@ export default function MyBookingsPage() {
       {loading ? (
         <div className="space-y-4">
           {[1, 2, 3].map((n) => (
-            <div key={n} className="h-32 rounded-2xl bg-white border border-slate-200 animate-pulse" />
+            <div key={n} className="h-28 ep-card animate-pulse" />
           ))}
         </div>
       ) : filteredBookings.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-12 text-center">
-          <Ticket className="mx-auto h-10 w-10 text-slate-400" />
-          <h3 className="mt-3 text-base font-bold text-slate-900">No bookings in this view</h3>
-          <p className="mt-1 text-sm text-slate-500">
-            Explore upcoming events and reserve your first tickets.
-          </p>
-          <Link
-            to="/events"
-            className="mt-4 inline-block rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white"
-          >
-            Find Events
-          </Link>
-        </div>
+        <EmptyState
+          icon={Ticket}
+          title="No bookings in this view"
+          description="Explore upcoming events and reserve your first tickets."
+          action={
+            <Link
+              to="/events"
+              className="inline-block rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+            >
+              Find Events
+            </Link>
+          }
+        />
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-3.5">
           {filteredBookings.map((booking) => {
             const event = booking.eventId;
             const started = event?.dateTime ? isEventStarted(event.dateTime) : false;
@@ -152,28 +162,36 @@ export default function MyBookingsPage() {
             return (
               <div
                 key={booking.id}
-                className={`flex flex-col md:flex-row md:items-center justify-between gap-5 rounded-2xl border p-5 sm:p-6 shadow-card transition ${
-                  isCancelled
-                    ? 'border-slate-200/70 bg-slate-50/70 opacity-85'
-                    : 'border-slate-200/90 bg-white hover:border-brand-200'
+                className={`flex flex-col md:flex-row md:items-center justify-between gap-5 ep-card p-5 transition ${
+                  isCancelled ? 'bg-slate-50/80 opacity-85' : 'hover:border-slate-300'
                 }`}
               >
                 <div className="flex items-start gap-4">
                   <img
                     src={getEventImage(event)}
                     alt={event?.name || 'Event'}
-                    className="hidden sm:block h-20 w-28 rounded-xl object-cover shrink-0 bg-slate-200"
+                    className="hidden sm:block h-20 w-28 rounded-lg object-cover shrink-0 bg-slate-200"
                   />
-                  <div className="space-y-2">
+                  <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
                       <StatusBadge label={booking.status} />
                       {event?.category && <StatusBadge label={event.category} />}
-                      <span className="font-mono text-xs text-slate-400">
-                        #{booking.id.slice(-8)}
-                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyId(booking.id)}
+                        title="Copy booking reference"
+                        className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-mono text-xs text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition"
+                      >
+                        <span>#{booking.id.slice(-8)}</span>
+                        {copiedId === booking.id ? (
+                          <Check className="h-3 w-3 text-emerald-600" />
+                        ) : (
+                          <Copy className="h-3 w-3" />
+                        )}
+                      </button>
                     </div>
 
-                    <h3 className="text-lg font-bold text-slate-900">
+                    <h3 className="text-base font-bold text-slate-900">
                       {event?.name || 'Event Booking'}
                     </h3>
 
@@ -191,7 +209,7 @@ export default function MyBookingsPage() {
                         </span>
                       )}
                       <span className="inline-flex items-center gap-1.5 font-medium text-slate-800">
-                        <Ticket className="h-4 w-4 text-brand-600" />
+                        <Ticket className="h-4 w-4 text-slate-400" />
                         {booking.tickets} ticket{booking.tickets > 1 ? 's' : ''}
                       </span>
                     </div>
@@ -201,7 +219,7 @@ export default function MyBookingsPage() {
                 <div className="flex items-center justify-between md:justify-end gap-5 border-t md:border-t-0 pt-4 md:pt-0 border-slate-100 shrink-0">
                   <div className="text-left md:text-right">
                     <span className="block text-xs text-slate-400">Total Amount</span>
-                    <span className="text-xl font-extrabold text-slate-900 tabular-nums">
+                    <span className="text-lg font-bold text-slate-900 tabular-nums">
                       {formatCurrency(booking.totalPrice)}
                     </span>
                   </div>
@@ -215,7 +233,7 @@ export default function MyBookingsPage() {
                       Cancel Booking
                     </Button>
                   ) : (
-                    <span className="text-xs font-semibold text-slate-400">
+                    <span className="text-xs font-medium text-slate-400">
                       {isCancelled ? 'Cancelled' : 'Cancellation closed'}
                     </span>
                   )}

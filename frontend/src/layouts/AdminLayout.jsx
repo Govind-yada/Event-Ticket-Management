@@ -153,7 +153,7 @@ export default function AdminLayout({ children }) {
                 exit={{ x: -280 }}
                 transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                 onClick={(e) => e.stopPropagation()}
-                className="h-full w-68 max-w-[80vw] bg-slate-950 text-white p-4 flex flex-col"
+                className="h-full w-72 max-w-[82vw] bg-slate-950 text-white p-4 flex flex-col"
               >
                 <div className="flex items-center justify-between pb-4 border-b border-slate-800">
                   <span className="font-display text-lg font-extrabold">Admin Studio</span>

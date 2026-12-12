@@ -1,18 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  Mail,
-  Shield,
-  Ticket,
-  Calendar,
-  ArrowRight,
-  Clock,
-  Sparkles,
-} from 'lucide-react';
+import { Mail, Shield, Ticket, Calendar, ArrowRight, Clock, Sparkles } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { fetchMyBookings } from '../services/bookingService';
 import StatusBadge from '../components/StatusBadge';
-import { AnimatedCounter, PageTransition } from '../components/ui/MotionPrimitives';
+import StatCard from '../components/ui/StatCard';
+import EmptyState from '../components/ui/EmptyState';
+import { PageTransition } from '../components/ui/MotionPrimitives';
 import { formatCurrency, formatDateTime, isEventStarted } from '../utils/formatters';
 
 export default function ProfilePage() {
@@ -42,24 +36,24 @@ export default function ProfilePage() {
   }, [bookings]);
 
   return (
-    <PageTransition className="max-w-5xl mx-auto space-y-8">
-      {/* Welcome Banner */}
-      <section className="rounded-3xl bg-gradient-to-r from-slate-900 via-brand-950 to-indigo-900 p-6 sm:p-8 text-white shadow-lg">
+    <PageTransition className="max-w-5xl mx-auto space-y-6">
+      {/* Clean Workspace Header Card */}
+      <section className="ep-card p-6 sm:p-8">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-          <div className="flex items-center gap-5">
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-brand-600 text-2xl font-extrabold text-white ring-4 ring-white/15">
+          <div className="flex items-center gap-4">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-xl font-bold text-white">
               {user?.name?.charAt(0)?.toUpperCase() || 'U'}
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="text-2xl sm:text-3xl font-extrabold">{user?.name}</h1>
+                <h1 className="text-2xl font-bold text-slate-900">{user?.name}</h1>
                 <StatusBadge label={user?.role} />
               </div>
-              <p className="mt-1 flex items-center gap-1.5 text-sm text-indigo-200">
-                <Mail className="h-4 w-4" />
+              <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-500">
+                <Mail className="h-4 w-4 text-slate-400" />
                 {user?.email}
               </p>
-              <p className="mt-1 text-xs text-indigo-300/80">
+              <p className="mt-0.5 text-xs text-slate-400">
                 Member since {user?.createdAt ? formatDateTime(user.createdAt) : 'Active'}
               </p>
             </div>
@@ -67,9 +61,9 @@ export default function ProfilePage() {
 
           <Link
             to="/events"
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-slate-900 shadow-sm hover:bg-indigo-50 transition"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-brand-700 transition"
           >
-            <Sparkles className="h-4 w-4 text-brand-600" />
+            <Sparkles className="h-4 w-4" />
             Discover Events
           </Link>
         </div>
@@ -77,45 +71,18 @@ export default function ProfilePage() {
 
       {/* Metrics Grid */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="ep-card p-5">
-          <div className="flex items-center justify-between text-xs font-semibold uppercase text-slate-400">
-            <span>Total Bookings</span>
-            <Ticket className="h-4 w-4 text-brand-600" />
-          </div>
-          <p className="mt-3 text-3xl font-extrabold text-slate-900">
-            <AnimatedCounter value={stats.total} />
-          </p>
-        </div>
-
-        <div className="ep-card p-5">
-          <div className="flex items-center justify-between text-xs font-semibold uppercase text-emerald-600">
-            <span>Confirmed Passes</span>
-            <Shield className="h-4 w-4" />
-          </div>
-          <p className="mt-3 text-3xl font-extrabold text-emerald-700">
-            <AnimatedCounter value={stats.confirmed} />
-          </p>
-        </div>
-
-        <div className="ep-card p-5">
-          <div className="flex items-center justify-between text-xs font-semibold uppercase text-indigo-600">
-            <span>Upcoming Events</span>
-            <Calendar className="h-4 w-4" />
-          </div>
-          <p className="mt-3 text-3xl font-extrabold text-slate-900">
-            <AnimatedCounter value={stats.upcoming} />
-          </p>
-        </div>
-
-        <div className="ep-card p-5">
-          <div className="flex items-center justify-between text-xs font-semibold uppercase text-slate-400">
-            <span>Active Ticket Value</span>
-            <Clock className="h-4 w-4 text-amber-500" />
-          </div>
-          <p className="mt-3 text-3xl font-extrabold text-slate-900">
-            <AnimatedCounter value={stats.totalSpent} prefix="$" decimals={2} />
-          </p>
-        </div>
+        <StatCard label="Total Bookings" value={stats.total} icon={Ticket} tone="text-slate-500" loading={loading} />
+        <StatCard label="Confirmed Passes" value={stats.confirmed} icon={Shield} tone="text-emerald-600" loading={loading} />
+        <StatCard label="Upcoming Events" value={stats.upcoming} icon={Calendar} tone="text-brand-600" loading={loading} />
+        <StatCard
+          label="Active Ticket Value"
+          value={stats.totalSpent}
+          prefix="$"
+          decimals={2}
+          icon={Clock}
+          tone="text-amber-600"
+          loading={loading}
+        />
       </div>
 
       {/* Recent Activity */}
@@ -124,7 +91,7 @@ export default function ProfilePage() {
           <h2 className="text-lg font-bold text-slate-900">Recent Booking Activity</h2>
           <Link
             to="/my-bookings"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-brand-600 hover:text-brand-700"
+            className="inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:text-brand-700"
           >
             View all bookings
             <ArrowRight className="h-4 w-4" />
@@ -134,19 +101,21 @@ export default function ProfilePage() {
         {loading ? (
           <div className="space-y-3 animate-pulse">
             {[1, 2].map((n) => (
-              <div key={n} className="h-16 rounded-xl bg-slate-100" />
+              <div key={n} className="h-14 rounded-lg bg-slate-100" />
             ))}
           </div>
         ) : bookings.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-200 p-8 text-center text-sm text-slate-500">
-            No booking activity yet. Browse upcoming events to reserve your first tickets.
-          </div>
+          <EmptyState
+            icon={Ticket}
+            title="No booking activity yet"
+            description="Browse upcoming events to reserve your first tickets."
+          />
         ) : (
           <div className="divide-y divide-slate-100">
             {bookings.slice(0, 5).map((bk) => (
               <div key={bk.id} className="py-3.5 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="text-sm font-bold text-slate-900">
+                  <p className="text-sm font-semibold text-slate-900">
                     {bk.eventId?.name || 'Event Booking'}
                   </p>
                   <p className="text-xs text-slate-500 mt-0.5">
@@ -154,7 +123,7 @@ export default function ProfilePage() {
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="text-sm font-extrabold text-slate-900 tabular-nums">
+                  <span className="text-sm font-bold text-slate-900 tabular-nums">
                     {formatCurrency(bk.totalPrice)}
                   </span>
                   <StatusBadge label={bk.status} />

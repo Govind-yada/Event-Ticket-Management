@@ -14,7 +14,8 @@ import { fetchEvents } from '../services/eventService';
 import { fetchAllBookings } from '../services/bookingService';
 import StatusBadge from '../components/StatusBadge';
 import AlertBanner from '../components/ui/AlertBanner';
-import { AnimatedCounter, PageTransition } from '../components/ui/MotionPrimitives';
+import StatCard from '../components/ui/StatCard';
+import { PageTransition } from '../components/ui/MotionPrimitives';
 import { formatCurrency, formatDateTime, extractErrorMessage } from '../utils/formatters';
 
 export default function AdminDashboardPage() {
@@ -59,25 +60,25 @@ export default function AdminDashboardPage() {
     <PageTransition className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-brand-600">
+          <p className="text-xs font-semibold uppercase tracking-wider text-brand-600">
             Operations Overview
-          </span>
-          <h1 className="mt-1 text-3xl font-extrabold text-slate-900">Admin Console</h1>
+          </p>
+          <h1 className="mt-1 text-2xl sm:text-3xl font-bold text-slate-900">Admin Console</h1>
           <p className="mt-1 text-sm text-slate-500">
             Manage events, seat allocations, and platform-wide ticket bookings.
           </p>
         </div>
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-2.5">
           <Link
             to="/admin/events"
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition"
           >
             <ListChecks className="h-4 w-4" />
             Manage Events
           </Link>
           <Link
             to="/admin/events/new"
-            className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-700 transition"
+            className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-brand-700 transition"
           >
             <CalendarPlus className="h-4 w-4" />
             Create Event
@@ -87,74 +88,26 @@ export default function AdminDashboardPage() {
 
       <AlertBanner message={error} />
 
-      {/* KPI Cards with Animated Counters */}
+      {/* KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <div className="ep-card p-5">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-semibold uppercase">
-            <span>Total Events</span>
-            <CalendarDays className="h-4 w-4 text-brand-600" />
-          </div>
-          <p className="mt-3 text-3xl font-extrabold text-slate-900">
-            {loading ? '...' : <AnimatedCounter value={eventsData.pagination?.total ?? 0} />}
-          </p>
-        </div>
-
-        <div className="ep-card p-5">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-semibold uppercase">
-            <span>Total Bookings</span>
-            <Users className="h-4 w-4 text-emerald-600" />
-          </div>
-          <p className="mt-3 text-3xl font-extrabold text-slate-900">
-            {loading ? '...' : <AnimatedCounter value={stats.totalBookings ?? 0} />}
-          </p>
-        </div>
-
-        <div className="ep-card p-5">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-semibold uppercase">
-            <span>Available Seats</span>
-            <Armchair className="h-4 w-4 text-sky-600" />
-          </div>
-          <p className="mt-3 text-3xl font-extrabold text-slate-900">
-            {loading ? '...' : <AnimatedCounter value={availableSeatsTotal} />}
-          </p>
-        </div>
-
-        <div className="ep-card p-5">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-semibold uppercase">
-            <span>Tickets Sold</span>
-            <Ticket className="h-4 w-4 text-indigo-600" />
-          </div>
-          <p className="mt-3 text-3xl font-extrabold text-slate-900">
-            {loading ? '...' : <AnimatedCounter value={stats.totalTicketsSold ?? 0} />}
-          </p>
-        </div>
-
-        <div className="ep-card p-5">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-semibold uppercase">
-            <span>Revenue</span>
-            <DollarSign className="h-4 w-4 text-amber-600" />
-          </div>
-          <p className="mt-3 text-3xl font-extrabold text-slate-900">
-            {loading ? (
-              '...'
-            ) : (
-              <AnimatedCounter value={stats.totalRevenue ?? 0} prefix="$" decimals={2} />
-            )}
-          </p>
-        </div>
+        <StatCard label="Total Events" value={eventsData.pagination?.total ?? 0} icon={CalendarDays} tone="text-brand-600" loading={loading} />
+        <StatCard label="Total Bookings" value={stats.totalBookings ?? 0} icon={Users} tone="text-emerald-600" loading={loading} />
+        <StatCard label="Available Seats" value={availableSeatsTotal} icon={Armchair} tone="text-sky-600" loading={loading} />
+        <StatCard label="Tickets Sold" value={stats.totalTicketsSold ?? 0} icon={Ticket} tone="text-indigo-600" loading={loading} />
+        <StatCard label="Revenue" value={stats.totalRevenue ?? 0} prefix="$" decimals={2} icon={DollarSign} tone="text-amber-600" loading={loading} />
       </div>
 
       {/* Quick Sections */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <section className="ep-card p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-bold text-slate-900">Recent Events</h2>
+            <h2 className="text-base font-bold text-slate-900">Recent Events</h2>
             <Link
               to="/admin/events"
-              className="inline-flex items-center gap-1 text-sm font-semibold text-brand-600 hover:text-brand-700"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-brand-600 hover:text-brand-700"
             >
               Manage all
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
           <div className="divide-y divide-slate-100">
@@ -164,10 +117,10 @@ export default function AdminDashboardPage() {
               eventsData.events.slice(0, 5).map((ev) => (
                 <div
                   key={ev.id}
-                  className="py-3 flex items-center justify-between gap-3 hover:bg-slate-50/70 -mx-2 px-2 rounded-xl transition"
+                  className="py-3 flex items-center justify-between gap-3 hover:bg-slate-50 -mx-2 px-2 rounded-lg transition"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-slate-900 truncate">{ev.name}</p>
+                    <p className="text-sm font-semibold text-slate-900 truncate">{ev.name}</p>
                     <p className="text-xs text-slate-500 truncate">
                       {ev.eventCode} &bull; {formatDateTime(ev.dateTime)}
                     </p>
@@ -179,7 +132,7 @@ export default function AdminDashboardPage() {
                     <div className="mt-0.5">
                       <Link
                         to={`/admin/events/${ev.id}/add-seats`}
-                        className="text-xs font-semibold text-brand-600 hover:underline"
+                        className="text-xs font-medium text-brand-600 hover:underline"
                       >
                         + Add Seats
                       </Link>
@@ -193,13 +146,13 @@ export default function AdminDashboardPage() {
 
         <section className="ep-card p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-bold text-slate-900">Latest Bookings</h2>
+            <h2 className="text-base font-bold text-slate-900">Latest Bookings</h2>
             <Link
               to="/admin/bookings"
-              className="inline-flex items-center gap-1 text-sm font-semibold text-brand-600 hover:text-brand-700"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-brand-600 hover:text-brand-700"
             >
               Booking overview
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
           <div className="divide-y divide-slate-100">
@@ -209,10 +162,10 @@ export default function AdminDashboardPage() {
               bookingsData.bookings.map((bk) => (
                 <div
                   key={bk.id}
-                  className="py-3 flex items-center justify-between gap-3 hover:bg-slate-50/70 -mx-2 px-2 rounded-xl transition"
+                  className="py-3 flex items-center justify-between gap-3 hover:bg-slate-50 -mx-2 px-2 rounded-lg transition"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-slate-900 truncate">
+                    <p className="text-sm font-semibold text-slate-900 truncate">
                       {bk.eventId?.name || 'Event'}
                     </p>
                     <p className="text-xs text-slate-500 truncate">
